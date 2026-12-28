@@ -114,3 +114,23 @@ jobs:
           name: "ChestESP v${{ steps.meta.outputs.mod_ver }} (Minecraft ${{ steps.meta.outputs.mc_ver }})"
           files: dist/*.jar
           generate_release_notes: true
+
+      - name: Update repository About description
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/mc'))
+        env:
+          GH_TOKEN: ${{ secrets.REPO_TOKEN || github.token }}
+        shell: bash
+        run: |
+          VERSIONS=$(find versions -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V)
+          MIN_VER=$(echo "$VERSIONS" | head -n 1)
+          MAX_VER=$(echo "$VERSIONS" | tail -n 1)
+          if [ "$MIN_VER" = "$MAX_VER" ]; then
+            RANGE="$MIN_VER"
+          else
+            RANGE="${MIN_VER}–${MAX_VER}"
+          fi
+          DESC="Lightweight client-side Fabric mod for Minecraft ${RANGE} highlighting chests, shulkers, barrels, hoppers, and furnaces with a custom radius and vanilla settings UI."
+          echo "Target description: $DESC"
+          if ! gh repo edit "$GITHUB_REPOSITORY" --description "$DESC"; then
+            echo "::warning::Could not update repository description with current token. Default GITHUB_TOKEN lacks Administration write permission; add a REPO_TOKEN secret (PAT with repo/Administration: write) to enable automatic About updates."
+          fi
