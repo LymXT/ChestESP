@@ -3,7 +3,7 @@
   "modmenu.descriptionTranslation.chestesp": "Through-wall outline ESP highlighting for chests, ender chests, shulker boxes, chest minecarts, barrels, hoppers, and furnaces.",
   "key.chestesp.toggle": "Toggle Chest ESP",
   "key.chestesp.settings": "Open Chest ESP Settings",
-  "key.category.chestesp": "Chest ESP",
+  "key.category.chestesp.main": "Chest ESP",
   "message.chestesp.prefix": "[ChestESP] ",
   "message.chestesp.enabled": "Storage ESP: §aENABLED",
   "message.chestesp.disabled": "Storage ESP: §cDISABLED",

@@ -3,7 +3,7 @@
   "modmenu.descriptionTranslation.chestesp": "Подсветка сундуков, сундуков-ловушек, эндер-сундуков, шалкеров, вагонеток с сундуком, бочек, воронок и печей сквозь стены.",
   "key.chestesp.toggle": "Переключить Chest ESP",
   "key.chestesp.settings": "Открыть настройки Chest ESP",
-  "key.category.chestesp": "Chest ESP",
+  "key.category.chestesp.main": "Chest ESP",
   "message.chestesp.prefix": "[ChestESP] ",
   "message.chestesp.enabled": "Подсветка хранилищ: §aВКЛЮЧЕНА",
   "message.chestesp.disabled": "Подсветка хранилищ: §cВЫКЛЮЧЕНА",

@@ -3,7 +3,7 @@
   "modmenu.descriptionTranslation.chestesp": "Підсвічування скринь, скринь-пасток, ендер-скринь, скринь шалкера, вагонеток зі скринею, бочок, воронок і печей крізь стіни.",
   "key.chestesp.toggle": "Перемкнути Chest ESP",
   "key.chestesp.settings": "Відкрити налаштування Chest ESP",
-  "key.category.chestesp": "Chest ESP",
+  "key.category.chestesp.main": "Chest ESP",
   "message.chestesp.prefix": "[ChestESP] ",
   "message.chestesp.enabled": "Підсвічування сховищ: §aУВІМКНЕНО",
   "message.chestesp.disabled": "Підсвічування сховищ: §cВИМКНЕНО",

@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -37,14 +38,18 @@ public class ChestESPClient implements ClientModInitializer {
 
     public static final String MOD_ID = "chestesp";
 
+    /** Custom keybind category for ChestESP in Controls -> Key Binds. */
+    private static final KeyMapping.Category KEY_CATEGORY =
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+
     /** Key binding for toggling ESP (bound to 'V' by default). */
     private static KeyMapping toggleKey;
 
-    /** Key binding for opening settings screen (bound to 'O' by default). */
+    /** Key binding for opening settings screen (bound to 'I' by default). */
     private static KeyMapping settingsKey;
 
-    /** Current active state of the ESP. */
-    private static boolean enabled = true;
+    /** Current active state of the ESP (disabled by default until toggled on). */
+    private static boolean enabled = false;
 
     public static boolean isEnabled() {
         return enabled;
@@ -59,19 +64,19 @@ public class ChestESPClient implements ClientModInitializer {
         // 1. Load persistent configuration
         ChestESPConfig.load();
 
-        // 2. Register key bindings in the MISC category
+        // 2. Register key bindings in the custom ChestESP category
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chestesp.toggle",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_V,
-                KeyMapping.Category.MISC
+                KEY_CATEGORY
         ));
 
         settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chestesp.settings",
                 InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_O,
-                KeyMapping.Category.MISC
+                InputConstants.KEY_I,
+                KEY_CATEGORY
         ));
 
         // 3. Handle key presses during the client tick cycle
