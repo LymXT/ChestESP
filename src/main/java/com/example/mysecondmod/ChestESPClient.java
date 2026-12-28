@@ -67,10 +67,12 @@ public class ChestESPClient implements ClientModInitializer {
             while (toggleKey.consumeClick()) {
                 enabled = !enabled;
                 if (client.player != null) {
-                    Component statusMessage = Component.literal(
-                            "§6[ChestESP] §fПодсветка хранилищ: " +
-                            (enabled ? "§aВКЛЮЧЕНА" : "§cВЫКЛЮЧЕНА")
-                    );
+                    Component statusMessage = Component.literal("§6")
+                            .append(Component.translatable("message.chestesp.prefix"))
+                            .append(Component.literal("§f"))
+                            .append(Component.translatable(enabled
+                                    ? "message.chestesp.enabled"
+                                    : "message.chestesp.disabled"));
                     client.player.sendSystemMessage(statusMessage);
                 }
             }
