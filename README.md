@@ -105,7 +105,7 @@ Output artifacts:
 * `versions/26.4/build/libs/ChestESP-1.0+mc26.4.jar`
 * `versions/26.4.1/build/libs/ChestESP-1.0+mc26.4.1.jar`
 
-Every push to `main` / `mc/**` builds all three versions in GitHub Actions, and pushing a `v*` tag automatically attaches all release JARs to a GitHub Release.
+Every push to `main` / `mc/**` builds all three versions in GitHub Actions. Pushing a tag matching `mc*-v*` (for example, `mc26.3-v4.0`, `mc26.4-v1.0`, or `mc26.4.1-v1.0`) builds a separate GitHub Release with a single clean `.jar` (without `*-sources.jar`) and loads release notes from `release-notes/<tag>.md` when present.
 
 ---
 
