@@ -6,7 +6,7 @@ on:
       - main
       - 'mc/**'
     tags:
-      - 'v*'
+      - 'mc*-v*'
   pull_request:
     branches:
       - main
@@ -33,23 +33,66 @@ jobs:
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
-      - name: Build all Stonecutter versions
-        run: ./gradlew build --no-daemon
+      - name: Parse release tag metadata
+        id: meta
+        if: startsWith(github.ref, 'refs/tags/mc')
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^mc([0-9.]+)-v([0-9.]+.*)$ ]]; then
+            echo "Invalid tag format: $TAG (expected mc<mc_ver>-v<mod_ver>)" >&2
+            exit 1
+          fi
+          MC_VER="${BASH_REMATCH[1]}"
+          MOD_VER="${BASH_REMATCH[2]}"
+          echo "mc_ver=${MC_VER}" >> "$GITHUB_OUTPUT"
+          echo "mod_ver=${MOD_VER}" >> "$GITHUB_OUTPUT"
+          echo "Parsed tag: mc_ver=${MC_VER}, mod_ver=${MOD_VER}"
 
-      - name: Upload built JAR artifacts
+      - name: Build single MC version for release tag
+        if: startsWith(github.ref, 'refs/tags/mc')
+        shell: bash
+        run: |
+          MC_VER="${{ steps.meta.outputs.mc_ver }}"
+          MOD_VER="${{ steps.meta.outputs.mod_ver }}"
+          ./gradlew ":${MC_VER}:build" --no-daemon
+          rm -rf dist && mkdir -p dist
+          JAR_FILE="versions/${MC_VER}/build/libs/ChestESP-${MOD_VER}+mc${MC_VER}.jar"
+          if [ ! -f "$JAR_FILE" ]; then
+            echo "Expected artifact not found: $JAR_FILE" >&2
+            ls -la "versions/${MC_VER}/build/libs/" >&2 || true
+            exit 1
+          fi
+          cp "$JAR_FILE" dist/
+          echo "=== dist/ contents ==="
+          ls -la dist/
+          COUNT=$(find dist -maxdepth 1 -type f -name '*.jar' | wc -l)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "Expected exactly 1 jar in dist/, found $COUNT" >&2
+            exit 1
+          fi
+
+      - name: Build all Stonecutter versions
+        if: "!startsWith(github.ref, 'refs/tags/mc')"
+        shell: bash
+        run: |
+          ./gradlew build --no-daemon
+          rm -rf dist && mkdir -p dist
+          find versions -path '*/build/libs/ChestESP-*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+          echo "=== dist/ contents ==="
+          ls -la dist/
+
+      - name: Upload built JAR artifact(s)
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ChestESP-${{ github.ref_name }}
-          path: |
-            versions/*/build/libs/ChestESP-*.jar
-            !versions/*/build/libs/*-sources.jar
+          path: dist/*.jar
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/mc')
         uses: softprops/action-gh-release@v3.1.1
         with:
-          files: |
-            versions/*/build/libs/ChestESP-*.jar
-            !versions/*/build/libs/*-sources.jar
+          name: "ChestESP v${{ steps.meta.outputs.mod_ver }} (Minecraft ${{ steps.meta.outputs.mc_ver }})"
+          files: dist/*.jar
           generate_release_notes: true
