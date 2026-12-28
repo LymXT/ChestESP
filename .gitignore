@@ -25,3 +25,6 @@ out/
 # Runtime config & cache directory
 config/
 run/
+
+.env*
+*token*
