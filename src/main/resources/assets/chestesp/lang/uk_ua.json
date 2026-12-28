@@ -1,7 +1,8 @@
 {
   "modmenu.nameTranslation.chestesp": "Chest ESP",
-  "modmenu.descriptionTranslation.chestesp": "Підсвічування скринь, скринь-пасток, ендер-скринь, скринь шалкера та вагонеток зі скринею крізь стіни.",
+  "modmenu.descriptionTranslation.chestesp": "Підсвічування скринь, скринь-пасток, ендер-скринь, скринь шалкера, вагонеток зі скринею, бочок, воронок і печей крізь стіни.",
   "key.chestesp.toggle": "Перемкнути Chest ESP",
+  "key.chestesp.settings": "Відкрити налаштування Chest ESP",
   "key.category.chestesp": "Chest ESP",
   "message.chestesp.prefix": "[ChestESP] ",
   "message.chestesp.enabled": "Підсвічування сховищ: §aУВІМКНЕНО",
@@ -10,5 +11,14 @@
   "category.chestesp.trapped_chest": "Скриня-пастка",
   "category.chestesp.ender_chest": "Ендер-скриня",
   "category.chestesp.shulker_box": "Скриня шалкера",
-  "category.chestesp.minecart_chest": "Вагонетка зі скринею"
+  "category.chestesp.minecart_chest": "Вагонетка зі скринею",
+  "category.chestesp.barrel": "Бочка",
+  "category.chestesp.hopper": "Воронка",
+  "category.chestesp.furnace": "Піч",
+  "screen.chestesp.title": "Налаштування Chest ESP",
+  "screen.chestesp.radius": "Радіус сканування: %s бл.",
+  "screen.chestesp.on": "§aУВІМК",
+  "screen.chestesp.off": "§cВИМК",
+  "screen.chestesp.reset": "Скинути",
+  "screen.chestesp.done": "Готово"
 }

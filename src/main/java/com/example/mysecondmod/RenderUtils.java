@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Utility class for rendering AABB volumes through obstacles in Minecraft 26.3 using the Gizmos API.
+ * Utility class for rendering AABB volumes through obstacles using the Gizmos API.
  */
 public class RenderUtils {
 
@@ -72,9 +72,16 @@ public class RenderUtils {
     }
 
     /**
+     * Calculates the AABB bounding box of a full 1x1x1 block (shulker boxes, barrels, hoppers, furnaces).
+     */
+    public static AABB getBlockBoundingBox(BlockPos pos) {
+        return new AABB(pos);
+    }
+
+    /**
      * Calculates the AABB bounding box of a shulker box (full 1x1x1 cube block).
      */
     public static AABB getShulkerBoundingBox(BlockPos pos) {
-        return new AABB(pos);
+        return getBlockBoundingBox(pos);
     }
 }

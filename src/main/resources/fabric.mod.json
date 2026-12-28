@@ -3,7 +3,7 @@
   "id": "chestesp",
   "version": "${version}",
   "name": "ChestESP",
-  "description": "Клиентский мод для Minecraft на Fabric: подсветка сундуков, эндер-сундуков, шалкеров всех цветов и вагонеток с сундуком сквозь стены.",
+  "description": "Клиентский мод для Minecraft на Fabric: подсветка сундуков, эндер-сундуков, шалкеров всех цветов, вагонеток с сундуком, бочек, воронок и печей сквозь стены.",
   "authors": [
     "LymXT"
   ],
@@ -18,12 +18,15 @@
   "entrypoints": {
     "client": [
       "com.example.mysecondmod.ChestESPClient"
+    ],
+    "modmenu": [
+      "com.example.mysecondmod.ChestESPModMenuIntegration"
     ]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "~${minecraft_version}",
-    "java": ">=21",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }

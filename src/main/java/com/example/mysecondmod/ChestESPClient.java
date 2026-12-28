@@ -13,9 +13,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -26,9 +29,9 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Map;
 
 /**
- * Client-side entry point for the ChestESP mod (v3.1) for Fabric 26.3.
- * Extended ChestESP featuring through-wall highlight outlines for chests, trapped chests,
- * ender chests, all shulker box colors, and chest minecarts.
+ * Client-side entry point for the ChestESP mod.
+ * Through-wall highlight outlines for chests, trapped chests, ender chests,
+ * shulker boxes, chest minecarts, barrels, hoppers, and furnaces.
  */
 public class ChestESPClient implements ClientModInitializer {
 
@@ -37,12 +40,11 @@ public class ChestESPClient implements ClientModInitializer {
     /** Key binding for toggling ESP (bound to 'V' by default). */
     private static KeyMapping toggleKey;
 
+    /** Key binding for opening settings screen (bound to 'O' by default). */
+    private static KeyMapping settingsKey;
+
     /** Current active state of the ESP. */
     private static boolean enabled = true;
-
-    /** Maximum search radius (64 blocks). */
-    public static final double MAX_RADIUS = 64.0;
-    public static final double MAX_RADIUS_SQ = MAX_RADIUS * MAX_RADIUS;
 
     public static boolean isEnabled() {
         return enabled;
@@ -54,7 +56,10 @@ public class ChestESPClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // 1. Register key binding in the MISC category
+        // 1. Load persistent configuration
+        ChestESPConfig.load();
+
+        // 2. Register key bindings in the MISC category
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chestesp.toggle",
                 InputConstants.Type.KEYBOARD,
@@ -62,7 +67,14 @@ public class ChestESPClient implements ClientModInitializer {
                 KeyMapping.Category.MISC
         ));
 
-        // 2. Handle key presses during the client tick cycle
+        settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chestesp.settings",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_O,
+                KeyMapping.Category.MISC
+        ));
+
+        // 3. Handle key presses during the client tick cycle
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 enabled = !enabled;
@@ -76,9 +88,15 @@ public class ChestESPClient implements ClientModInitializer {
                     client.player.sendSystemMessage(statusMessage);
                 }
             }
+
+            while (settingsKey.consumeClick()) {
+                if (client.player != null) {
+                    client.gui.setScreen(new ChestESPScreen(client.gui.screen()));
+                }
+            }
         });
 
-        // 3. Register render callback via Fabric LevelRenderEvents
+        // 4. Register render callback via Fabric LevelRenderEvents
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             if (!enabled) return;
 
@@ -87,10 +105,14 @@ public class ChestESPClient implements ClientModInitializer {
             LocalPlayer player = client.player;
             if (level == null || player == null) return;
 
+            ChestESPConfig config = ChestESPConfig.get();
+            double maxRadius = config.getScanRadius();
+            double maxRadiusSq = maxRadius * maxRadius;
+
             Vec3 playerPos = player.position();
             int playerChunkX = player.getBlockX() >> 4;
             int playerChunkZ = player.getBlockZ() >> 4;
-            int chunkRadius = (int) Math.ceil(MAX_RADIUS / 16.0); // 4 chunks around the player
+            int chunkRadius = (int) Math.ceil(maxRadius / 16.0);
 
             // 1. Scan block entities in loaded chunks surrounding the player
             for (int cx = playerChunkX - chunkRadius; cx <= playerChunkX + chunkRadius; cx++) {
@@ -102,37 +124,68 @@ public class ChestESPClient implements ClientModInitializer {
                         BlockEntity blockEntity = entry.getValue();
                         BlockPos pos = entry.getKey();
                         double distSq = pos.distToCenterSqr(playerPos);
-                        if (distSq > MAX_RADIUS_SQ) continue;
+                        if (distSq > maxRadiusSq) continue;
 
                         // Trapped chests (check before ChestBlockEntity as TrappedChestBlockEntity extends ChestBlockEntity)
                         if (blockEntity instanceof TrappedChestBlockEntity) {
-                            AABB aabb = RenderUtils.getChestBoundingBox(level, pos);
-                            RenderUtils.renderGizmo(aabb, ESPCategory.TRAPPED_CHEST);
+                            if (config.isCategoryEnabled(ESPCategory.TRAPPED_CHEST)) {
+                                AABB aabb = RenderUtils.getChestBoundingBox(level, pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.TRAPPED_CHEST);
+                            }
                         }
                         // Regular chests
                         else if (blockEntity instanceof ChestBlockEntity) {
-                            AABB aabb = RenderUtils.getChestBoundingBox(level, pos);
-                            RenderUtils.renderGizmo(aabb, ESPCategory.CHEST);
+                            if (config.isCategoryEnabled(ESPCategory.CHEST)) {
+                                AABB aabb = RenderUtils.getChestBoundingBox(level, pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.CHEST);
+                            }
                         }
                         // Ender chests
                         else if (blockEntity instanceof EnderChestBlockEntity) {
-                            AABB aabb = RenderUtils.getEnderChestBoundingBox(pos);
-                            RenderUtils.renderGizmo(aabb, ESPCategory.ENDER_CHEST);
+                            if (config.isCategoryEnabled(ESPCategory.ENDER_CHEST)) {
+                                AABB aabb = RenderUtils.getEnderChestBoundingBox(pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.ENDER_CHEST);
+                            }
                         }
-                        // Shulker boxes of all colors (both dyed and undyed use ShulkerBoxBlockEntity)
+                        // Shulker boxes of all colors
                         else if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                            AABB aabb = RenderUtils.getShulkerBoundingBox(pos);
-                            RenderUtils.renderGizmo(aabb, ESPCategory.SHULKER_BOX);
+                            if (config.isCategoryEnabled(ESPCategory.SHULKER_BOX)) {
+                                AABB aabb = RenderUtils.getShulkerBoundingBox(pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.SHULKER_BOX);
+                            }
+                        }
+                        // Barrels
+                        else if (blockEntity instanceof BarrelBlockEntity) {
+                            if (config.isCategoryEnabled(ESPCategory.BARREL)) {
+                                AABB aabb = RenderUtils.getBlockBoundingBox(pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.BARREL);
+                            }
+                        }
+                        // Hoppers
+                        else if (blockEntity instanceof HopperBlockEntity) {
+                            if (config.isCategoryEnabled(ESPCategory.HOPPER)) {
+                                AABB aabb = RenderUtils.getBlockBoundingBox(pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.HOPPER);
+                            }
+                        }
+                        // Furnaces, blast furnaces, and smokers
+                        else if (blockEntity instanceof AbstractFurnaceBlockEntity) {
+                            if (config.isCategoryEnabled(ESPCategory.FURNACE)) {
+                                AABB aabb = RenderUtils.getBlockBoundingBox(pos);
+                                RenderUtils.renderGizmo(aabb, ESPCategory.FURNACE);
+                            }
                         }
                     }
                 }
             }
 
             // 2. Scan entities for rendering — chest minecarts (MinecartChest)
-            for (Entity entity : level.entitiesForRendering()) {
-                if (entity instanceof MinecartChest minecart) {
-                    if (minecart.position().distanceToSqr(playerPos) <= MAX_RADIUS_SQ) {
-                        RenderUtils.renderGizmo(minecart.getBoundingBox(), ESPCategory.MINECART_CHEST);
+            if (config.isCategoryEnabled(ESPCategory.MINECART_CHEST)) {
+                for (Entity entity : level.entitiesForRendering()) {
+                    if (entity instanceof MinecartChest minecart) {
+                        if (minecart.position().distanceToSqr(playerPos) <= maxRadiusSq) {
+                            RenderUtils.renderGizmo(minecart.getBoundingBox(), ESPCategory.MINECART_CHEST);
+                        }
                     }
                 }
             }

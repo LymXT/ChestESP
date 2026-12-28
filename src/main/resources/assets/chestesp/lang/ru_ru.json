@@ -1,7 +1,8 @@
 {
   "modmenu.nameTranslation.chestesp": "Chest ESP",
-  "modmenu.descriptionTranslation.chestesp": "Подсветка сундуков, сундуков-ловушек, эндер-сундуков, шалкеров и вагонеток с сундуком сквозь стены.",
+  "modmenu.descriptionTranslation.chestesp": "Подсветка сундуков, сундуков-ловушек, эндер-сундуков, шалкеров, вагонеток с сундуком, бочек, воронок и печей сквозь стены.",
   "key.chestesp.toggle": "Переключить Chest ESP",
+  "key.chestesp.settings": "Открыть настройки Chest ESP",
   "key.category.chestesp": "Chest ESP",
   "message.chestesp.prefix": "[ChestESP] ",
   "message.chestesp.enabled": "Подсветка хранилищ: §aВКЛЮЧЕНА",
@@ -10,5 +11,14 @@
   "category.chestesp.trapped_chest": "Сундук-ловушка",
   "category.chestesp.ender_chest": "Эндер-сундук",
   "category.chestesp.shulker_box": "Ящик шалкера",
-  "category.chestesp.minecart_chest": "Вагонетка с сундуком"
+  "category.chestesp.minecart_chest": "Вагонетка с сундуком",
+  "category.chestesp.barrel": "Бочка",
+  "category.chestesp.hopper": "Воронка",
+  "category.chestesp.furnace": "Печь",
+  "screen.chestesp.title": "Настройки Chest ESP",
+  "screen.chestesp.radius": "Радиус сканирования: %s бл.",
+  "screen.chestesp.on": "§aВКЛ",
+  "screen.chestesp.off": "§cВЫКЛ",
+  "screen.chestesp.reset": "Сброс",
+  "screen.chestesp.done": "Готово"
 }

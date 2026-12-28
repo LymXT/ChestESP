@@ -1,7 +1,8 @@
 {
   "modmenu.nameTranslation.chestesp": "Chest ESP",
-  "modmenu.descriptionTranslation.chestesp": "Through-wall outline ESP highlighting for chests, ender chests, shulker boxes, and chest minecarts.",
+  "modmenu.descriptionTranslation.chestesp": "Through-wall outline ESP highlighting for chests, ender chests, shulker boxes, chest minecarts, barrels, hoppers, and furnaces.",
   "key.chestesp.toggle": "Toggle Chest ESP",
+  "key.chestesp.settings": "Open Chest ESP Settings",
   "key.category.chestesp": "Chest ESP",
   "message.chestesp.prefix": "[ChestESP] ",
   "message.chestesp.enabled": "Storage ESP: §aENABLED",
@@ -10,5 +11,14 @@
   "category.chestesp.trapped_chest": "Trapped Chest",
   "category.chestesp.ender_chest": "Ender Chest",
   "category.chestesp.shulker_box": "Shulker Box",
-  "category.chestesp.minecart_chest": "Chest Minecart"
+  "category.chestesp.minecart_chest": "Chest Minecart",
+  "category.chestesp.barrel": "Barrel",
+  "category.chestesp.hopper": "Hopper",
+  "category.chestesp.furnace": "Furnace",
+  "screen.chestesp.title": "Chest ESP Settings",
+  "screen.chestesp.radius": "Scan Radius: %s blocks",
+  "screen.chestesp.on": "§aON",
+  "screen.chestesp.off": "§cOFF",
+  "screen.chestesp.reset": "Reset",
+  "screen.chestesp.done": "Done"
 }
