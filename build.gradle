@@ -1,13 +1,18 @@
 plugins {
-    id 'fabric-loom' version '1.18.4'
+    id 'fabric-loom' version '1.20.2'
     id 'maven-publish'
 }
 
-version = "${project.mod_version}+mc${project.minecraft_version}"
-group = project.maven_group
+def mcVersion = property('minecraft_version').toString()
+def loaderVersion = property('loader_version').toString()
+def fabricApiVersion = property('fabric_version').toString()
+def targetJava = (findProperty('java_version') ?: '21').toString().toInteger()
+
+version = "${property('mod_version')}+mc${mcVersion}"
+group = property('maven_group')
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = property('archives_base_name').toString()
 }
 
 repositories {
@@ -19,41 +24,38 @@ repositories {
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // Minecraft 26.3+ unobfuscated: fabric.loom.disableObfuscation=true
-    // mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    implementation "net.fabricmc:fabric-loader:${loaderVersion}"
 
     // Fabric API
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
 }
 
 processResources {
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "loader_version", project.loader_version
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', mcVersion
+    inputs.property 'loader_version', loaderVersion
 
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-               "minecraft_version": project.minecraft_version,
-               "loader_version": project.loader_version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+               'minecraft_version': mcVersion,
+               'loader_version': loaderVersion
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+    it.options.release = targetJava
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(targetJava)
+    targetCompatibility = JavaVersion.toVersion(targetJava)
 }
 
 jar {
-    from("LICENSE") {
+    from(rootProject.file('LICENSE')) {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
 }

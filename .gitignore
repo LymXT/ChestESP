@@ -1,6 +1,8 @@
 # Gradle build and cache
 .gradle/
+.stonecutter/
 build/
+versions/*/build/
 bin/
 run/
 out/
