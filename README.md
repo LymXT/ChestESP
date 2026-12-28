@@ -16,9 +16,9 @@ All builds require **Java 25+** and **Fabric API**.
 
 | Minecraft | Mod Version | Artifact | Fabric Loader | Fabric API |
 | :--- | :--- | :--- | :--- | :--- |
-| `26.3` | `4.0` | `ChestESP-4.0+mc26.3.jar` | `>=0.19.5` | `0.163.0+26.3` |
-| `26.4` | `1.0` | `ChestESP-1.0+mc26.4.jar` | `>=0.20.1` | `0.169.4+26.4` |
-| `26.4.1` | `1.0` | `ChestESP-1.0+mc26.4.1.jar` | `>=0.20.1` | `0.170.1+26.4.1` |
+| `26.3` | `4.1` | `ChestESP-4.1+mc26.3.jar` | `>=0.19.5` | `0.163.0+26.3` |
+| `26.4` | `1.1` | `ChestESP-1.1+mc26.4.jar` | `>=0.20.1` | `0.169.4+26.4` |
+| `26.4.1` | `1.1` | `ChestESP-1.1+mc26.4.1.jar` | `>=0.20.1` | `0.170.1+26.4.1` |
 
 > **Mod Menu** is completely optional (`compileOnly` integration only — tested with `21.0.3` on `26.3` and `22.0.0-rc.3` on `26.4` / `26.4.1`).
 
@@ -66,9 +66,9 @@ ChestESP/
 ├── settings.gradle                    # Stonecutter 0.10.1 setup (26.3, 26.4, 26.4.1)
 ├── stonecutter.gradle                 # Active Stonecutter version controller
 ├── versions/
-│   ├── 26.3/gradle.properties         # mod_version=4.0, Fabric 0.163.0+26.3
-│   ├── 26.4/gradle.properties         # mod_version=1.0, Fabric 0.169.4+26.4
-│   └── 26.4.1/gradle.properties       # mod_version=1.0, Fabric 0.170.1+26.4.1
+│   ├── 26.3/gradle.properties         # mod_version=4.1, Fabric 0.163.0+26.3
+│   ├── 26.4/gradle.properties         # mod_version=1.1, Fabric 0.169.4+26.4
+│   └── 26.4.1/gradle.properties       # mod_version=1.1, Fabric 0.170.1+26.4.1
 └── src/main/
     ├── java/com/example/mysecondmod/
     │   ├── ChestESPClient.java        # Entrypoint, keybinds, scanning & Gizmo rendering
@@ -101,11 +101,11 @@ ChestESP/
 ```
 
 Output artifacts:
-* `versions/26.3/build/libs/ChestESP-4.0+mc26.3.jar`
-* `versions/26.4/build/libs/ChestESP-1.0+mc26.4.jar`
-* `versions/26.4.1/build/libs/ChestESP-1.0+mc26.4.1.jar`
+* `versions/26.3/build/libs/ChestESP-4.1+mc26.3.jar`
+* `versions/26.4/build/libs/ChestESP-1.1+mc26.4.jar`
+* `versions/26.4.1/build/libs/ChestESP-1.1+mc26.4.1.jar`
 
-Every push to `main` / `mc/**` builds all three versions in GitHub Actions. Pushing a tag matching `mc*-v*` (for example, `mc26.3-v4.0`, `mc26.4-v1.0`, or `mc26.4.1-v1.0`) builds a separate GitHub Release with a single clean `.jar` (without `*-sources.jar`) and loads release notes from `release-notes/<tag>.md` when present.
+Every push to `main` / `mc/**` builds all three versions in GitHub Actions. Pushing a tag matching `mc*-v*` (for example, `mc26.3-v4.1`, `mc26.4-v1.1`, or `mc26.4.1-v1.1`) builds a separate GitHub Release with a single clean `.jar` (without `*-sources.jar`) and loads release notes from `release-notes/<tag>.md` when present.
 
 ---
 
