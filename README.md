@@ -4,7 +4,7 @@
 [![Java 25](https://img.shields.io/badge/Java-25+-orange.svg)](https://adoptium.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**ChestESP** is a lightweight (~22 KB), client-side **Fabric** utility mod with **no telemetry**, **MIT license**, and **no required heavy dependencies** (no Cloth Config or bundled libraries). It highlights storage containers and container entities through solid blocks using Minecraft's native Gizmos API, built from a single multi-version **Stonecutter** codebase.
+**ChestESP** is a lightweight, client-side **Fabric** utility mod with **no telemetry**, **MIT license**, and **no required heavy dependencies** (no Cloth Config or bundled libraries). It highlights storage containers and container entities through solid blocks using Minecraft's native Gizmos API, built from a single multi-version **Stonecutter** codebase.
 
 **Developed by:** [LymXT](https://github.com/LymXT)
 
