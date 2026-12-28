@@ -1,41 +1,59 @@
-# ChestESP v3.1 — Fabric Mod for Minecraft 26.3
+# ChestESP — Multi-Version Fabric Mod (Minecraft 26.3 / 26.4 / 26.4.1)
 
-[![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-brightgreen.svg)](https://minecraft.net/)
-[![Fabric API](https://img.shields.io/badge/Fabric-0.163.0+26.3-blue.svg)](https://fabricmc.net/)
-[![Java 21](https://img.shields.io/badge/Java-21+-orange.svg)](https://adoptium.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.3%20%7C%2026.4%20%7C%2026.4.1-brightgreen.svg)](https://minecraft.net/)
+[![Java 25](https://img.shields.io/badge/Java-25+-orange.svg)](https://adoptium.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**ChestESP** is a modern, lightweight, client-side utility mod for **Minecraft 26.3** on the **Fabric** mod loader. It renders clear outlines and translucent fills around containers and container entities through walls and solid blocks within a 64-block radius, featuring distinct color coding for each container category.
+**ChestESP** is a lightweight (~22 KB), client-side **Fabric** utility mod with **no telemetry**, **MIT license**, and **no required heavy dependencies** (no Cloth Config or bundled libraries). It highlights storage containers and container entities through solid blocks using Minecraft's native Gizmos API, built from a single multi-version **Stonecutter** codebase.
 
 **Developed by:** [LymXT](https://github.com/LymXT)
 
 ---
 
-## ✨ Features
+## 📦 Supported Versions
 
-* **Through-Wall X-Ray Rendering:**
-  Renders bounding boxes through solid blocks and terrain using Minecraft 26.3's native Gizmos API with `setAlwaysOnTop()`.
-* **Dual Visualization (Outline + Translucent Fill):**
-  * Sharp 2.0px stroke outlines for crisp edge visibility at any distance.
-  * Soft translucent surface fills (20% opacity) that never obstruct the player's vision.
-* **Distinct Color Differentiation by Category:**
-  * 🟧 **Regular Chests** (`ChestBlockEntity`) — Vibrant Orange (`#FF8800` outline, `0x33FF8800` fill).
-  * 🟥 **Trapped Chests** (`TrappedChestBlockEntity`) — Pure Crimson Red (`#FF1111` outline, `0x33FF1111` fill) for instant trap detection.
-  * 🟦 **Ender Chests** (`EnderChestBlockEntity`) — Electric Cyan (`#00DDFF` outline, `0x3300DDFF` fill).
-  * 🟪 **Shulker Boxes** (`ShulkerBoxBlockEntity`, all 16 colors) — Neon Purple (`#CC00FF` outline, `0x33CC00FF` fill).
-  * 🟨 **Chest Minecarts** (`ChestMinecartEntity`) — Bright Yellow (`#FFFF00` outline, `0x33FFFF00` fill).
-* **Double Chest Merging:**
-  Automatically detects connected large chest halves and joins them into a single seamless bounding box.
-* **Instant Toggle & Chat Feedback:**
-  Toggle on/off with a single keypress. Displays an interactive colored status message in chat.
+All builds require **Java 25+** and **Fabric API**.
+
+| Minecraft | Mod Version | Artifact | Fabric Loader | Fabric API |
+| :--- | :--- | :--- | :--- | :--- |
+| `26.3` | `4.0` | `ChestESP-4.0+mc26.3.jar` | `>=0.19.5` | `0.163.0+26.3` |
+| `26.4` | `1.0` | `ChestESP-1.0+mc26.4.jar` | `>=0.20.1` | `0.169.4+26.4` |
+| `26.4.1` | `1.0` | `ChestESP-1.0+mc26.4.1.jar` | `>=0.20.1` | `0.170.1+26.4.1` |
+
+> **Mod Menu** is completely optional (`compileOnly` integration only — tested with `21.0.3` on `26.3` and `22.0.0-rc.3` on `26.4` / `26.4.1`).
 
 ---
 
-## 🎮 Controls
+## ✨ Highlighted Categories (8)
 
-* **`V`** (Default) — Toggle ChestESP on / off.
-* Key binding can be customized anytime in game settings:
-  `Options -> Controls -> Key Binds -> Miscellaneous -> "Toggle Chest ESP"`
+* 🟧 **Regular Chests** (`ChestBlockEntity`) — Orange (`#FF8800` outline, `0x33FF8800` fill)
+* 🟥 **Trapped Chests** (`TrappedChestBlockEntity`) — Crimson Red (`#FF1111` outline, `0x33FF1111` fill)
+* 🟦 **Ender Chests** (`EnderChestBlockEntity`) — Electric Cyan (`#00DDFF` outline, `0x3300DDFF` fill)
+* 🟪 **Shulker Boxes** (`ShulkerBoxBlockEntity`, all 16 colors) — Neon Purple (`#CC00FF` outline, `0x33CC00FF` fill)
+* 🟨 **Chest Minecarts** (`MinecartChest`) — Bright Yellow (`#FFFF00` outline, `0x33FFFF00` fill)
+* 🟫 **Barrels** (`BarrelBlockEntity`) — Warm Amber (`#B86B2D` outline, `0x33B86B2D` fill)
+* ⬜ **Hoppers** (`HopperBlockEntity`) — Steel Gray (`#9AA0A6` outline, `0x339AA0A6` fill)
+* 🟥 **Furnaces** (`AbstractFurnaceBlockEntity` — furnace, blast furnace, smoker) — Brick Red-Orange (`#D94F1E` outline, `0x33D94F1E` fill)
+
+Double chests are automatically merged into a single seamless bounding box.
+
+---
+
+## 🎮 Controls & Configuration
+
+* **Disabled by default:** ESP starts **off** when entering a world until toggled on.
+* **`V`** (Default) — Toggle ChestESP on / off (displays a localized status message in chat).
+* **`I`** (Default) or **Mod Menu → ChestESP** — Open the lightweight vanilla settings screen:
+  * Scan radius slider: **`8` – `128` blocks** (default: `64`).
+  * Toggle buttons for all 8 storage categories.
+  * **Reset** and **Done** buttons.
+* Both key bindings live under their own **`Chest ESP`** category in `Options → Controls → Key Binds` (`key.category.chestesp.main`).
+* Settings are persisted automatically to `config/chestesp.json`.
+
+### Localizations
+* `en_us` (English)
+* `uk_ua` (Ukrainian)
+* `ru_ru` (Russian)
 
 ---
 
@@ -43,25 +61,27 @@
 
 ```text
 ChestESP/
-├── build.gradle                                    # Loom 1.18.4, Fabric API 0.163.0+26.3
-├── gradle.properties                               # Version 3.1, archives_base_name = ChestESP
-├── settings.gradle                                 # rootProject.name = 'ChestESP'
-├── LICENSE                                         # MIT License
-└── src/
-    └── main/
-        ├── java/
-        │   └── com/example/mysecondmod/
-        │       ├── ChestESPClient.java             # Client entrypoint, scanning & keybind handler
-        │       ├── ESPCategory.java                # Enum of storage categories & ARGB palette
-        │       └── RenderUtils.java                # Bounding box geometry & Gizmo renderer
-        └── resources/
-            ├── fabric.mod.json                     # Mod metadata (id: "chestesp", version: "3.1")
-            └── assets/chestesp/
-                ├── icon.png                        # 128x128 mod icon
-                └── lang/
-                    ├── en_us.json                  # English localization
-                    ├── uk_ua.json                  # Ukrainian localization
-                    └── ru_ru.json                  # Russian localization
+├── .github/workflows/build.yml        # Automated Stonecutter CI & GitHub Release workflow
+├── build.gradle                       # Shared Gradle script (Fabric Loom 1.20.2)
+├── settings.gradle                    # Stonecutter 0.10.1 setup (26.3, 26.4, 26.4.1)
+├── stonecutter.gradle                 # Active Stonecutter version controller
+├── versions/
+│   ├── 26.3/gradle.properties         # mod_version=4.0, Fabric 0.163.0+26.3
+│   ├── 26.4/gradle.properties         # mod_version=1.0, Fabric 0.169.4+26.4
+│   └── 26.4.1/gradle.properties       # mod_version=1.0, Fabric 0.170.1+26.4.1
+└── src/main/
+    ├── java/com/example/mysecondmod/
+    │   ├── ChestESPClient.java        # Entrypoint, keybinds, scanning & Gizmo rendering
+    │   ├── ChestESPConfig.java        # JSON config manager (config/chestesp.json)
+    │   ├── ChestESPModMenuIntegration.java # Optional Mod Menu integration
+    │   ├── ChestESPScreen.java        # Vanilla settings screen
+    │   ├── ESPCategory.java           # Storage categories & ARGB color palette
+    │   └── RenderUtils.java           # Bounding box geometry & Gizmo helper
+    └── resources/
+        ├── fabric.mod.json            # Mod metadata (templated via processResources)
+        └── assets/chestesp/
+            ├── icon.png
+            └── lang/{en_us,uk_ua,ru_ru}.json
 ```
 
 ---
@@ -69,27 +89,27 @@ ChestESP/
 ## 🛠 Building from Source
 
 ### Prerequisites
-* JDK 21 or higher installed.
+* **JDK 25** or higher (Temurin 25 recommended).
 
-### Build
-Run Gradle Wrapper in the project directory:
-
+### Build All Versions
 ```bash
 # Linux / macOS
-./gradlew build
+./gradlew build --no-daemon
 
 # Windows (PowerShell)
-.\gradlew build
+.\gradlew build --no-daemon
 ```
 
-The compiled mod JAR will be located at:
-```text
-build/libs/ChestESP-3.1.jar
-```
+Output artifacts:
+* `versions/26.3/build/libs/ChestESP-4.0+mc26.3.jar`
+* `versions/26.4/build/libs/ChestESP-1.0+mc26.4.jar`
+* `versions/26.4.1/build/libs/ChestESP-1.0+mc26.4.1.jar`
+
+Every push to `main` / `mc/**` builds all three versions in GitHub Actions, and pushing a `v*` tag automatically attaches all release JARs to a GitHub Release.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
+This project is licensed under the [MIT License](LICENSE).
 Copyright (c) 2026 [LymXT](https://github.com/LymXT).
