@@ -135,14 +135,14 @@ public class ChestESPClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 setEnabled(!enabled);
-                if (client.player != null) {
+                if (client.player != null && ChestESPConfig.get().isToggleNotificationEnabled()) {
                     Component statusMessage = Component.literal("§6")
                             .append(Component.translatable("message.chestesp.prefix"))
                             .append(Component.literal("§f"))
                             .append(Component.translatable(enabled
                                     ? "message.chestesp.enabled"
                                     : "message.chestesp.disabled"));
-                    client.player.sendSystemMessage(statusMessage);
+                    client.player.sendOverlayMessage(statusMessage);
                 }
             }
 

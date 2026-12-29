@@ -27,6 +27,7 @@ public class ChestESPConfig {
 
     public int scanRadius = DEFAULT_RADIUS;
     public boolean tracersEnabled = false;
+    public boolean toggleNotification = true;
     public Map<String, Boolean> categories = new LinkedHashMap<>();
     public Map<String, Boolean> tracerCategories = new LinkedHashMap<>();
 
@@ -116,6 +117,14 @@ public class ChestESPConfig {
 
     public void setTracersEnabled(boolean enabled) {
         this.tracersEnabled = enabled;
+    }
+
+    public boolean isToggleNotificationEnabled() {
+        return toggleNotification;
+    }
+
+    public void setToggleNotificationEnabled(boolean enabled) {
+        this.toggleNotification = enabled;
     }
 
     public boolean isCategoryEnabled(ESPCategory category) {
