@@ -55,6 +55,7 @@ public class ChestESPScreen extends Screen {
                         boolean newState = !config.isCategoryEnabled(category);
                         config.setCategoryEnabled(category, newState);
                         button.setMessage(getCategoryLabel(category, newState));
+                        ChestESPClient.requestRescan();
                     }
             ).bounds(x, y, buttonWidth, buttonHeight).build());
         }
@@ -67,6 +68,7 @@ public class ChestESPScreen extends Screen {
                 Component.translatable("screen.chestesp.reset"),
                 button -> {
                     config.reset();
+                    ChestESPClient.requestRescan();
                     this.rebuildWidgets();
                 }
         ).bounds(centerX - actionWidth - 5, bottomY, actionWidth, 20).build());
@@ -100,6 +102,7 @@ public class ChestESPScreen extends Screen {
     @Override
     public void onClose() {
         ChestESPConfig.save();
+        ChestESPClient.requestRescan();
         if (this.minecraft != null) {
             this.minecraft.gui.setScreen(this.parent);
         }
@@ -139,6 +142,7 @@ public class ChestESPScreen extends Screen {
         @Override
         protected void applyValue() {
             config.setScanRadius(toRadius(this.value));
+            ChestESPClient.requestRescan();
         }
     }
 }

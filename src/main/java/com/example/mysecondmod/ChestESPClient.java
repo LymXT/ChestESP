@@ -27,6 +27,8 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -42,6 +44,19 @@ public class ChestESPClient implements ClientModInitializer {
     private static final KeyMapping.Category KEY_CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
+    /** Number of client ticks between automatic container rescans. */
+    private static final int SCAN_INTERVAL_TICKS = 12;
+
+    /** Squared distance moved by the player that triggers an immediate rescan (8 blocks). */
+    private static final double FORCE_RESCAN_DIST_SQ = 8.0 * 8.0;
+
+    /** Immutable render entry stored in the tick-based container cache. */
+    public record CachedContainer(AABB box, ESPCategory category) {
+        public Vec3 center() {
+            return box.getCenter();
+        }
+    }
+
     /** Key binding for toggling ESP (bound to 'V' by default). */
     private static KeyMapping toggleKey;
 
@@ -51,12 +66,43 @@ public class ChestESPClient implements ClientModInitializer {
     /** Current active state of the ESP (disabled by default until toggled on). */
     private static boolean enabled = false;
 
+    /** Cached containers collected on client ticks to avoid per-frame chunk scanning. */
+    private static final List<CachedContainer> CACHED_CONTAINERS = new ArrayList<>();
+    private static int ticksSinceLastScan = SCAN_INTERVAL_TICKS;
+    private static Vec3 lastScanPos = null;
+    private static ClientLevel lastLevel = null;
+    private static boolean needsRescan = true;
+
     public static boolean isEnabled() {
         return enabled;
     }
 
     public static void setEnabled(boolean value) {
         enabled = value;
+        if (enabled) {
+            requestRescan();
+        } else {
+            clearCache();
+        }
+    }
+
+    /**
+     * Marks the container cache as stale so the next client tick rescans immediately.
+     */
+    public static void requestRescan() {
+        needsRescan = true;
+        ticksSinceLastScan = SCAN_INTERVAL_TICKS;
+    }
+
+    /**
+     * Clears all cached containers and resets scan tracking state (e.g. on world change or disconnect).
+     */
+    public static void clearCache() {
+        CACHED_CONTAINERS.clear();
+        lastScanPos = null;
+        lastLevel = null;
+        ticksSinceLastScan = SCAN_INTERVAL_TICKS;
+        needsRescan = true;
     }
 
     @Override
@@ -79,10 +125,10 @@ public class ChestESPClient implements ClientModInitializer {
                 KEY_CATEGORY
         ));
 
-        // 3. Handle key presses during the client tick cycle
+        // 3. Handle key presses and tick-based container caching
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
-                enabled = !enabled;
+                setEnabled(!enabled);
                 if (client.player != null) {
                     Component statusMessage = Component.literal("§6")
                             .append(Component.translatable("message.chestesp.prefix"))
@@ -99,101 +145,157 @@ public class ChestESPClient implements ClientModInitializer {
                     client.gui.setScreen(new ChestESPScreen(client.gui.screen()));
                 }
             }
+
+            ClientLevel level = client.level;
+            LocalPlayer player = client.player;
+            if (level == null || player == null) {
+                if (lastLevel != null || !CACHED_CONTAINERS.isEmpty()) {
+                    clearCache();
+                }
+                return;
+            }
+
+            if (level != lastLevel) {
+                clearCache();
+                lastLevel = level;
+            }
+
+            if (!enabled) {
+                return;
+            }
+
+            ticksSinceLastScan++;
+            Vec3 playerPos = player.position();
+            boolean movedFar = lastScanPos == null || playerPos.distanceToSqr(lastScanPos) >= FORCE_RESCAN_DIST_SQ;
+
+            if (needsRescan || ticksSinceLastScan >= SCAN_INTERVAL_TICKS || movedFar) {
+                scanContainers(level, player);
+                lastScanPos = playerPos;
+                ticksSinceLastScan = 0;
+                needsRescan = false;
+            }
         });
 
-        // 4. Register render callback via Fabric LevelRenderEvents
+        // 4. Register render callback — reads directly from the precomputed cache
         LevelRenderEvents.BEFORE_GIZMOS.register(context -> {
             if (!enabled) return;
 
             Minecraft client = Minecraft.getInstance();
-            ClientLevel level = client.level;
-            LocalPlayer player = client.player;
-            if (level == null || player == null) return;
-
-            ChestESPConfig config = ChestESPConfig.get();
-            double maxRadius = config.getScanRadius();
-            double maxRadiusSq = maxRadius * maxRadius;
-
-            Vec3 playerPos = player.position();
-            int playerChunkX = player.getBlockX() >> 4;
-            int playerChunkZ = player.getBlockZ() >> 4;
-            int chunkRadius = (int) Math.ceil(maxRadius / 16.0);
-
-            // 1. Scan block entities in loaded chunks surrounding the player
-            for (int cx = playerChunkX - chunkRadius; cx <= playerChunkX + chunkRadius; cx++) {
-                for (int cz = playerChunkZ - chunkRadius; cz <= playerChunkZ + chunkRadius; cz++) {
-                    LevelChunk chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
-                    if (chunk == null) continue;
-
-                    for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
-                        BlockEntity blockEntity = entry.getValue();
-                        BlockPos pos = entry.getKey();
-                        double distSq = pos.distToCenterSqr(playerPos);
-                        if (distSq > maxRadiusSq) continue;
-
-                        // Trapped chests (check before ChestBlockEntity as TrappedChestBlockEntity extends ChestBlockEntity)
-                        if (blockEntity instanceof TrappedChestBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.TRAPPED_CHEST)) {
-                                AABB aabb = RenderUtils.getChestBoundingBox(level, pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.TRAPPED_CHEST);
-                            }
-                        }
-                        // Regular chests
-                        else if (blockEntity instanceof ChestBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.CHEST)) {
-                                AABB aabb = RenderUtils.getChestBoundingBox(level, pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.CHEST);
-                            }
-                        }
-                        // Ender chests
-                        else if (blockEntity instanceof EnderChestBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.ENDER_CHEST)) {
-                                AABB aabb = RenderUtils.getEnderChestBoundingBox(pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.ENDER_CHEST);
-                            }
-                        }
-                        // Shulker boxes of all colors
-                        else if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.SHULKER_BOX)) {
-                                AABB aabb = RenderUtils.getShulkerBoundingBox(pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.SHULKER_BOX);
-                            }
-                        }
-                        // Barrels
-                        else if (blockEntity instanceof BarrelBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.BARREL)) {
-                                AABB aabb = RenderUtils.getBlockBoundingBox(pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.BARREL);
-                            }
-                        }
-                        // Hoppers
-                        else if (blockEntity instanceof HopperBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.HOPPER)) {
-                                AABB aabb = RenderUtils.getBlockBoundingBox(pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.HOPPER);
-                            }
-                        }
-                        // Furnaces, blast furnaces, and smokers
-                        else if (blockEntity instanceof AbstractFurnaceBlockEntity) {
-                            if (config.isCategoryEnabled(ESPCategory.FURNACE)) {
-                                AABB aabb = RenderUtils.getBlockBoundingBox(pos);
-                                RenderUtils.renderGizmo(aabb, ESPCategory.FURNACE);
-                            }
-                        }
-                    }
+            if (client.level == null || client.player == null) {
+                if (!CACHED_CONTAINERS.isEmpty()) {
+                    clearCache();
                 }
+                return;
             }
 
-            // 2. Scan entities for rendering — chest minecarts (MinecartChest)
-            if (config.isCategoryEnabled(ESPCategory.MINECART_CHEST)) {
-                for (Entity entity : level.entitiesForRendering()) {
-                    if (entity instanceof MinecartChest minecart) {
-                        if (minecart.position().distanceToSqr(playerPos) <= maxRadiusSq) {
-                            RenderUtils.renderGizmo(minecart.getBoundingBox(), ESPCategory.MINECART_CHEST);
-                        }
-                    }
-                }
+            for (CachedContainer container : CACHED_CONTAINERS) {
+                RenderUtils.renderGizmo(container.box(), container.category());
             }
         });
+    }
+
+    private static void scanContainers(ClientLevel level, LocalPlayer player) {
+        CACHED_CONTAINERS.clear();
+
+        ChestESPConfig config = ChestESPConfig.get();
+        double maxRadius = config.getScanRadius();
+        double maxRadiusSq = maxRadius * maxRadius;
+
+        Vec3 playerPos = player.position();
+        int playerChunkX = player.getBlockX() >> 4;
+        int playerChunkZ = player.getBlockZ() >> 4;
+        int chunkRadius = (int) Math.ceil(maxRadius / 16.0);
+
+        // 1. Scan block entities in loaded chunks surrounding the player
+        for (int cx = playerChunkX - chunkRadius; cx <= playerChunkX + chunkRadius; cx++) {
+            for (int cz = playerChunkZ - chunkRadius; cz <= playerChunkZ + chunkRadius; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
+                if (chunk == null) continue;
+
+                for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
+                    BlockEntity blockEntity = entry.getValue();
+                    BlockPos pos = entry.getKey();
+                    if (pos.distToCenterSqr(playerPos) > maxRadiusSq) continue;
+
+                    // Trapped chests (check before ChestBlockEntity as TrappedChestBlockEntity extends ChestBlockEntity)
+                    if (blockEntity instanceof TrappedChestBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.TRAPPED_CHEST)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getChestBoundingBox(level, pos),
+                                    ESPCategory.TRAPPED_CHEST
+                            ));
+                        }
+                    }
+                    // Regular chests
+                    else if (blockEntity instanceof ChestBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.CHEST)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getChestBoundingBox(level, pos),
+                                    ESPCategory.CHEST
+                            ));
+                        }
+                    }
+                    // Ender chests
+                    else if (blockEntity instanceof EnderChestBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.ENDER_CHEST)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getEnderChestBoundingBox(pos),
+                                    ESPCategory.ENDER_CHEST
+                            ));
+                        }
+                    }
+                    // Shulker boxes of all colors
+                    else if (blockEntity instanceof ShulkerBoxBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.SHULKER_BOX)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getShulkerBoundingBox(pos),
+                                    ESPCategory.SHULKER_BOX
+                            ));
+                        }
+                    }
+                    // Barrels
+                    else if (blockEntity instanceof BarrelBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.BARREL)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getBlockBoundingBox(pos),
+                                    ESPCategory.BARREL
+                            ));
+                        }
+                    }
+                    // Hoppers
+                    else if (blockEntity instanceof HopperBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.HOPPER)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getBlockBoundingBox(pos),
+                                    ESPCategory.HOPPER
+                            ));
+                        }
+                    }
+                    // Furnaces, blast furnaces, and smokers
+                    else if (blockEntity instanceof AbstractFurnaceBlockEntity) {
+                        if (config.isCategoryEnabled(ESPCategory.FURNACE)) {
+                            CACHED_CONTAINERS.add(new CachedContainer(
+                                    RenderUtils.getBlockBoundingBox(pos),
+                                    ESPCategory.FURNACE
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Scan entities for rendering — chest minecarts (MinecartChest)
+        if (config.isCategoryEnabled(ESPCategory.MINECART_CHEST)) {
+            for (Entity entity : level.entitiesForRendering()) {
+                if (entity instanceof MinecartChest minecart) {
+                    if (minecart.position().distanceToSqr(playerPos) <= maxRadiusSq) {
+                        CACHED_CONTAINERS.add(new CachedContainer(
+                                minecart.getBoundingBox(),
+                                ESPCategory.MINECART_CHEST
+                        ));
+                    }
+                }
+            }
+        }
     }
 }
