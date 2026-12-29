@@ -62,6 +62,13 @@ public enum ESPCategory {
         return fillColor;
     }
 
+    /**
+     * Returns the category color with softened alpha (~60%) for tracer lines.
+     */
+    public int getTracerColor() {
+        return (0x99 << 24) | (strokeColor & 0x00FFFFFF);
+    }
+
     public String getTranslationKey() {
         return translationKey;
     }

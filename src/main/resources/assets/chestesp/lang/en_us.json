@@ -17,6 +17,8 @@
   "category.chestesp.furnace": "Furnace",
   "screen.chestesp.title": "Chest ESP Settings",
   "screen.chestesp.radius": "Scan Radius: %s blocks",
+  "screen.chestesp.tracers": "Tracers",
+  "screen.chestesp.tracer_short": "T",
   "screen.chestesp.on": "§aON",
   "screen.chestesp.off": "§cOFF",
   "screen.chestesp.reset": "Reset",

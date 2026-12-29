@@ -22,22 +22,38 @@ public class ChestESPScreen extends Screen {
         ChestESPConfig config = ChestESPConfig.get();
 
         int centerX = this.width / 2;
-        int startY = 44;
+        int startY = 42;
 
-        // Scan radius slider (8..128 blocks)
-        int sliderWidth = 260;
+        // Top row: Scan radius slider (8..128 blocks) + Master Tracers toggle
+        int sliderWidth = 212;
+        int tracerMasterWidth = 148;
+        int topGap = 8;
+        int topLeft = centerX - (sliderWidth + topGap + tracerMasterWidth) / 2;
+
         this.addRenderableWidget(new RadiusSlider(
-                centerX - sliderWidth / 2,
+                topLeft,
                 startY,
                 sliderWidth,
                 20,
                 config
         ));
 
-        // 2-column grid of category toggles
-        int buttonWidth = 148;
+        this.addRenderableWidget(Button.builder(
+                getTracersMasterLabel(config.isTracersEnabled()),
+                button -> {
+                    boolean newState = !config.isTracersEnabled();
+                    config.setTracersEnabled(newState);
+                    button.setMessage(getTracersMasterLabel(newState));
+                }
+        ).bounds(topLeft + sliderWidth + topGap, startY, tracerMasterWidth, 20).build());
+
+        // 2-column grid: category toggle + compact tracer line toggle
+        int catWidth = 128;
+        int tracerBtnWidth = 48;
+        int pairGap = 2;
+        int pairTotal = catWidth + pairGap + tracerBtnWidth;
+        int colGap = 12;
         int buttonHeight = 20;
-        int colGap = 10;
         int rowSpacing = 24;
         int gridTop = startY + 32;
 
@@ -46,7 +62,7 @@ public class ChestESPScreen extends Screen {
             ESPCategory category = categories[i];
             int col = i % 2;
             int row = i / 2;
-            int x = col == 0 ? centerX - buttonWidth - colGap / 2 : centerX + colGap / 2;
+            int x = col == 0 ? centerX - pairTotal - colGap / 2 : centerX + colGap / 2;
             int y = gridTop + row * rowSpacing;
 
             this.addRenderableWidget(Button.builder(
@@ -57,7 +73,16 @@ public class ChestESPScreen extends Screen {
                         button.setMessage(getCategoryLabel(category, newState));
                         ChestESPClient.requestRescan();
                     }
-            ).bounds(x, y, buttonWidth, buttonHeight).build());
+            ).bounds(x, y, catWidth, buttonHeight).build());
+
+            this.addRenderableWidget(Button.builder(
+                    getCategoryTracerLabel(config.isTracerCategoryEnabled(category)),
+                    button -> {
+                        boolean newState = !config.isTracerCategoryEnabled(category);
+                        config.setTracerCategoryEnabled(category, newState);
+                        button.setMessage(getCategoryTracerLabel(newState));
+                    }
+            ).bounds(x + catWidth + pairGap, y, tracerBtnWidth, buttonHeight).build());
         }
 
         // Bottom Reset / Done buttons
@@ -79,8 +104,20 @@ public class ChestESPScreen extends Screen {
         ).bounds(centerX + 5, bottomY, actionWidth, 20).build());
     }
 
+    private Component getTracersMasterLabel(boolean enabled) {
+        return Component.translatable("screen.chestesp.tracers")
+                .append(Component.literal(": "))
+                .append(Component.translatable(enabled ? "screen.chestesp.on" : "screen.chestesp.off"));
+    }
+
     private Component getCategoryLabel(ESPCategory category, boolean enabled) {
         return Component.translatable(category.getTranslationKey())
+                .append(Component.literal(": "))
+                .append(Component.translatable(enabled ? "screen.chestesp.on" : "screen.chestesp.off"));
+    }
+
+    private Component getCategoryTracerLabel(boolean enabled) {
+        return Component.translatable("screen.chestesp.tracer_short")
                 .append(Component.literal(": "))
                 .append(Component.translatable(enabled ? "screen.chestesp.on" : "screen.chestesp.off"));
     }

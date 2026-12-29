@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -188,8 +190,22 @@ public class ChestESPClient implements ClientModInitializer {
                 return;
             }
 
+            ChestESPConfig config = ChestESPConfig.get();
+            boolean drawTracers = config.isTracersEnabled();
+            Vec3 tracerStart = null;
+            if (drawTracers) {
+                Camera camera = client.gameRenderer.mainCamera();
+                Vec3 camPos = camera.position();
+                Vector3fc forward = camera.forwardVector();
+                tracerStart = camPos.add(forward.x() * 0.25, forward.y() * 0.25, forward.z() * 0.25);
+            }
+
             for (CachedContainer container : CACHED_CONTAINERS) {
-                RenderUtils.renderGizmo(container.box(), container.category());
+                ESPCategory category = container.category();
+                RenderUtils.renderGizmo(container.box(), category);
+                if (drawTracers && config.isTracerCategoryEnabled(category)) {
+                    RenderUtils.renderTracer(tracerStart, container.center(), category);
+                }
             }
         });
     }

@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Utility class for rendering AABB volumes through obstacles using the Gizmos API.
@@ -27,6 +28,15 @@ public class RenderUtils {
         // GizmoStyle combines outline strokes and translucent face fills,
         // while setAlwaysOnTop() disables depth testing to ensure through-wall visibility.
         Gizmos.cuboid(aabb, GizmoStyle.strokeAndFill(category.getStrokeColor(), strokeWidth, category.getFillColor()))
+              .setAlwaysOnTop();
+    }
+
+    /**
+     * Renders a through-wall tracer line from the camera origin to a container center.
+     */
+    public static void renderTracer(Vec3 start, Vec3 target, ESPCategory category) {
+        float lineWidth = 1.5f;
+        Gizmos.line(start, target, category.getTracerColor(), lineWidth)
               .setAlwaysOnTop();
     }
 

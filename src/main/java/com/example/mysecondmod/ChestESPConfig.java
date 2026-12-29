@@ -26,7 +26,9 @@ public class ChestESPConfig {
     private static ChestESPConfig instance = new ChestESPConfig();
 
     public int scanRadius = DEFAULT_RADIUS;
+    public boolean tracersEnabled = false;
     public Map<String, Boolean> categories = new LinkedHashMap<>();
+    public Map<String, Boolean> tracerCategories = new LinkedHashMap<>();
 
     public ChestESPConfig() {
         ensureDefaults();
@@ -74,19 +76,29 @@ public class ChestESPConfig {
         if (categories == null) {
             categories = new LinkedHashMap<>();
         }
+        if (tracerCategories == null) {
+            tracerCategories = new LinkedHashMap<>();
+        }
         for (ESPCategory category : ESPCategory.values()) {
             categories.putIfAbsent(category.name(), true);
+            tracerCategories.putIfAbsent(category.name(), true);
         }
     }
 
     public void reset() {
         scanRadius = DEFAULT_RADIUS;
+        tracersEnabled = false;
         if (categories == null) {
             categories = new LinkedHashMap<>();
         }
+        if (tracerCategories == null) {
+            tracerCategories = new LinkedHashMap<>();
+        }
         categories.clear();
+        tracerCategories.clear();
         for (ESPCategory category : ESPCategory.values()) {
             categories.put(category.name(), true);
+            tracerCategories.put(category.name(), true);
         }
     }
 
@@ -98,12 +110,28 @@ public class ChestESPConfig {
         this.scanRadius = clampRadius(radius);
     }
 
+    public boolean isTracersEnabled() {
+        return tracersEnabled;
+    }
+
+    public void setTracersEnabled(boolean enabled) {
+        this.tracersEnabled = enabled;
+    }
+
     public boolean isCategoryEnabled(ESPCategory category) {
         return categories.getOrDefault(category.name(), true);
     }
 
     public void setCategoryEnabled(ESPCategory category, boolean enabled) {
         categories.put(category.name(), enabled);
+    }
+
+    public boolean isTracerCategoryEnabled(ESPCategory category) {
+        return tracerCategories.getOrDefault(category.name(), true);
+    }
+
+    public void setTracerCategoryEnabled(ESPCategory category, boolean enabled) {
+        tracerCategories.put(category.name(), enabled);
     }
 
     public static int clampRadius(int value) {

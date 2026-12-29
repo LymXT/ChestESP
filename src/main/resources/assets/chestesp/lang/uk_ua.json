@@ -17,6 +17,8 @@
   "category.chestesp.furnace": "Піч",
   "screen.chestesp.title": "Налаштування Chest ESP",
   "screen.chestesp.radius": "Радіус сканування: %s бл.",
+  "screen.chestesp.tracers": "Трекери",
+  "screen.chestesp.tracer_short": "Т",
   "screen.chestesp.on": "§aУВІМК",
   "screen.chestesp.off": "§cВИМК",
   "screen.chestesp.reset": "Скинути",

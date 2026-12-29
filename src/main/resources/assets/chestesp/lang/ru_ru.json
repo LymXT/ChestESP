@@ -17,6 +17,8 @@
   "category.chestesp.furnace": "Печь",
   "screen.chestesp.title": "Настройки Chest ESP",
   "screen.chestesp.radius": "Радиус сканирования: %s бл.",
+  "screen.chestesp.tracers": "Трекеры",
+  "screen.chestesp.tracer_short": "Т",
   "screen.chestesp.on": "§aВКЛ",
   "screen.chestesp.off": "§cВЫКЛ",
   "screen.chestesp.reset": "Сброс",
