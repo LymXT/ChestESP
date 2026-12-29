@@ -1,18 +1,21 @@
 package com.example.mysecondmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -27,7 +30,8 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3fc;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -191,23 +195,64 @@ public class ChestESPClient implements ClientModInitializer {
             }
 
             ChestESPConfig config = ChestESPConfig.get();
-            boolean drawTracers = config.isTracersEnabled();
+            CameraRenderState camState = context.levelState().cameraRenderState;
+            boolean drawTracers = config.isTracersEnabled()
+                    && camState != null
+                    && camState.initialized
+                    && camState.viewRotationMatrix != null;
+
+            Vec3 camPos = null;
+            Matrix4f bobbedView = null;
+            Matrix4f invBobbedView = null;
             Vec3 tracerStart = null;
             if (drawTracers) {
-                Camera camera = client.gameRenderer.mainCamera();
-                Vec3 camPos = camera.position();
-                Vector3fc forward = camera.forwardVector();
-                tracerStart = camPos.add(forward.x() * 0.25, forward.y() * 0.25, forward.z() * 0.25);
+                camPos = camState.pos;
+                bobbedView = buildBobbedViewMatrix(client, camState);
+                invBobbedView = new Matrix4f(bobbedView).invert();
+                Vector3f startLocal = invBobbedView.transformPosition(0.0f, 0.0f, -0.25f, new Vector3f());
+                tracerStart = camPos.add(startLocal.x, startLocal.y, startLocal.z);
             }
 
             for (CachedContainer container : CACHED_CONTAINERS) {
                 ESPCategory category = container.category();
+                if (!config.isCategoryEnabled(category)) continue;
+
                 RenderUtils.renderGizmo(container.box(), category);
                 if (drawTracers && config.isTracerCategoryEnabled(category)) {
-                    RenderUtils.renderTracer(tracerStart, container.center(), category);
+                    Vec3 tracerEnd = RenderUtils.projectTracerTarget(
+                            camPos,
+                            container.center(),
+                            bobbedView,
+                            invBobbedView
+                    );
+                    RenderUtils.renderTracer(tracerStart, tracerEnd, category);
                 }
             }
         });
+    }
+
+    /**
+     * Combines the frame's camera view rotation matrix with Minecraft's view bobbing transform
+     * so NDC (0, 0) in post-bob view space maps exactly to the crosshair on screen.
+     */
+    private static Matrix4f buildBobbedViewMatrix(Minecraft client, CameraRenderState camState) {
+        Matrix4f viewMat = new Matrix4f(camState.viewRotationMatrix);
+        if (client.options.bobView().get()
+                && camState.entityRenderState != null
+                && camState.entityRenderState.isPlayer) {
+            float walkDist = camState.entityRenderState.backwardsInterpolatedWalkDistance;
+            float bob = camState.entityRenderState.bob;
+            PoseStack bobPose = new PoseStack();
+            bobPose.translate(
+                    Mth.sin(walkDist * (float) Math.PI) * bob * 0.5f,
+                    -Math.abs(Mth.cos(walkDist * (float) Math.PI) * bob),
+                    0.0f
+            );
+            bobPose.rotateDegrees(Axis.ZP, Mth.sin(walkDist * (float) Math.PI) * bob * 3.0f);
+            bobPose.rotateDegrees(Axis.XP, Math.abs(Mth.cos(walkDist * (float) Math.PI - 0.2f) * bob) * 5.0f);
+            return new Matrix4f(bobPose.last().pose()).mul(viewMat);
+        }
+        return viewMat;
     }
 
     private static void scanContainers(ClientLevel level, LocalPlayer player) {

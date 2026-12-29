@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Utility class for rendering AABB volumes through obstacles using the Gizmos API.
@@ -38,6 +40,36 @@ public class RenderUtils {
         float lineWidth = 1.5f;
         Gizmos.line(start, target, category.getTracerColor(), lineWidth)
               .setAlwaysOnTop();
+    }
+
+    /**
+     * Projects targets behind or too close to the camera near plane onto a plane in front of the
+     * camera so tracer lines never clip abruptly mid-screen.
+     */
+    public static Vec3 projectTracerTarget(Vec3 camPos, Vec3 target, Matrix4f bobbedView, Matrix4f invBobbedView) {
+        Vector3f targetView = bobbedView.transformPosition(
+                (float) (target.x - camPos.x),
+                (float) (target.y - camPos.y),
+                (float) (target.z - camPos.z),
+                new Vector3f()
+        );
+        // In view space, forward is -Z.
+        float depth = -targetView.z;
+        if (depth > 0.05f) {
+            return target;
+        }
+
+        float rx = targetView.x;
+        float ry = targetView.y;
+        float len2D = (float) Math.hypot(rx, ry);
+        if (len2D < 1.0e-4f) {
+            rx = 0.0f;
+            ry = -1.0f;
+            len2D = 1.0f;
+        }
+        float scale = 50.0f / len2D;
+        Vector3f endLocal = invBobbedView.transformPosition(rx * scale, ry * scale, -1.0f, new Vector3f());
+        return camPos.add(endLocal.x, endLocal.y, endLocal.z);
     }
 
     /**
